@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body { font-family: Arial; background:#f4f6f9; margin:0; }
+
+.navbar {
+    background:#6dacec;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.container { padding:20px; }
+
+.card {
+    padding:20px;
+    border-radius:10px;
+    color:white;
+    margin:10px;
+}
+
+.income { background:green; }
+.expense { background:red; }
+.savings { background:blue; }
+
+.grid {
+    display:flex;
+}
+
+.alert {
+    background:orange;
+    padding:10px;
+    color:white;
+    border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2>Finance Tracker</h2>
+    <a href="/profile" style="color:white; margin-right:10px;">Profile</a>
+    <form method="POST" action="/logout">
+        <button>Logout</button>
+    </form>
+</div>
+
+<div class="container">
+
+{% if alert %}
+<div class="alert">{{ alert }}</div>
+{% endif %}
+
+<div class="grid">
+    <div class="card income">Income: ₹{{ income }}</div>
+    <div class="card expense">Expense: ₹{{ expense }}</div>
+    <div class="card savings">Savings: ₹{{ savings }}</div>
+</div>
+
+<h3>This Month</h3>
+<p>Income: ₹{{ monthly_income }}</p>
+<p>Expense: ₹{{ monthly_expense }}</p>
+
+<h3>Filter</h3>
+<form method="GET">
+    <input type="date" name="start">
+    <input type="date" name="end">
+    <button type="submit">Apply</button>
+</form>
+
+<canvas id="chart"></canvas>
+
+<h3>Add Income</h3>
+<form method="POST" action="/add_income">
+    <input type="number" name="amount" required>
+    <button>Add</button>
+</form>
+
+<h3>Add Expense</h3>
+<form method="POST" action="/add_expense">
+    <input type="number" name="amount" required>
+    <input type="text" name="category" required>
+    <button>Add</button>
+</form>
+
+</div>
+
+<script>
+const labels = {{ categories.keys() | list | tojson }};
+const values = {{ categories.values() | list | tojson }};
+
+new Chart(document.getElementById('chart'), {
+    type: 'doughnut',
+    data: {
+        labels: labels,
+        datasets: [{ data: values }]
+    }
+});
+</script>
+
+</body>
+</html>
